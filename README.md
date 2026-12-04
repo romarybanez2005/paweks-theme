@@ -1,12 +1,7 @@
 # Paweks — WordPress Professional Portfolio
 
 ## 🌐 Live Website
-
-Local development preview:
-
-http://portfolio.test
-
-> **Production URL:** _To be added after the site is deployed._
+(https://inviting-steelblue-pheasant-04.hostingersite.com/)
 
 ## 📌 Project Overview
 
