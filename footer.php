@@ -41,7 +41,7 @@ $contact_email = custom_theme_contact_email();
 				<h2 class="footer-heading"><?php esc_html_e( 'Get in touch', 'custom-theme' ); ?></h2>
 				<p class="footer-note"><?php esc_html_e( 'Have an internship, a project or just want to say hello? We would love to hear from you.', 'custom-theme' ); ?></p>
 				<a class="footer-email" href="mailto:<?php echo esc_attr( $contact_email ); ?>"><?php echo esc_html( antispambot( $contact_email ) ); ?></a>
-				<a class="btn btn-light btn-small footer-btn" href="<?php echo esc_url( home_url( '/#contact' ) ); ?>"><?php esc_html_e( 'Say hello', 'custom-theme' ); ?></a>
+				<a class="btn btn-light btn-small footer-btn" href="<?php echo esc_url( custom_theme_contact_url() ); ?>"><?php esc_html_e( 'Say hello', 'custom-theme' ); ?></a>
 			</div>
 		</div>
 

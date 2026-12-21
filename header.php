@@ -52,7 +52,7 @@
 					<svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8 8.6 8.6 0 1 0 20.2 14.4Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
 				</span>
 			</button>
-			<a class="btn btn-primary btn-small header-cta" href="<?php echo esc_url( home_url( '/#contact' ) ); ?>"><?php esc_html_e( 'Work with us', 'custom-theme' ); ?></a>
+			<a class="btn btn-primary btn-small header-cta" href="<?php echo esc_url( custom_theme_contact_url() ); ?>"><?php esc_html_e( 'Work with us', 'custom-theme' ); ?></a>
 			<button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="<?php esc_attr_e( 'Toggle menu', 'custom-theme' ); ?>">
 				<span></span><span></span><span></span>
 			</button>

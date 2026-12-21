@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once get_template_directory() . '/inc/contact.php';
+
 /**
  * Theme setup.
  */
@@ -293,8 +295,8 @@ function custom_theme_primary_menu_fallback() {
 		),
 		array(
 			'label'  => __( 'Contact', 'custom-theme' ),
-			'url'    => home_url( '/#contact' ),
-			'active' => false,
+			'url'    => custom_theme_contact_url(),
+			'active' => is_page( 'contact' ),
 		),
 	);
 
@@ -316,7 +318,7 @@ function custom_theme_footer_menu_fallback() {
 		__( 'Members', 'custom-theme' )  => custom_theme_team_url(),
 		__( 'Skills', 'custom-theme' )   => custom_theme_skills_url(),
 		__( 'Projects', 'custom-theme' ) => custom_theme_project_url(),
-		__( 'Contact', 'custom-theme' )  => home_url( '/#contact' ),
+		__( 'Contact', 'custom-theme' )  => custom_theme_contact_url(),
 	);
 
 	echo '<ul class="footer-menu">';
@@ -398,10 +400,16 @@ function custom_theme_team_details_box( $post ) {
 	$linkedin = get_post_meta( $post->ID, '_team_linkedin', true );
 	$github   = get_post_meta( $post->ID, '_team_github', true );
 	$twitter  = get_post_meta( $post->ID, '_team_twitter', true );
+	$email    = get_post_meta( $post->ID, '_team_email', true );
 	?>
 	<p>
 		<label for="custom_theme_team_role"><strong><?php esc_html_e( 'Role', 'custom-theme' ); ?></strong></label>
 		<input type="text" class="widefat" id="custom_theme_team_role" name="custom_theme_team_role" value="<?php echo esc_attr( $role ); ?>" placeholder="<?php esc_attr_e( 'e.g. Creative Director', 'custom-theme' ); ?>">
+	</p>
+	<p>
+		<label for="custom_theme_team_email"><strong><?php esc_html_e( 'Email (for the Contact page)', 'custom-theme' ); ?></strong></label>
+		<input type="email" class="widefat" id="custom_theme_team_email" name="custom_theme_team_email" value="<?php echo esc_attr( $email ); ?>" placeholder="name@gmail.com">
+		<span class="description"><?php esc_html_e( 'Not shown on the site. Contact form messages are sent here.', 'custom-theme' ); ?></span>
 	</p>
 	<p>
 		<label for="custom_theme_team_linkedin"><strong><?php esc_html_e( 'LinkedIn URL', 'custom-theme' ); ?></strong></label>
@@ -433,11 +441,16 @@ function custom_theme_save_team_details( $post_id ) {
 		'_team_linkedin' => 'custom_theme_team_linkedin',
 		'_team_github'   => 'custom_theme_team_github',
 		'_team_twitter'  => 'custom_theme_team_twitter',
+		'_team_email'    => 'custom_theme_team_email',
 	);
 
 	foreach ( $fields as $meta_key => $field ) {
 		$value = isset( $_POST[ $field ] ) ? wp_unslash( $_POST[ $field ] ) : '';
-		$value = in_array( $meta_key, array( '_team_linkedin', '_team_github', '_team_twitter' ), true ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
+		if ( '_team_email' === $meta_key ) {
+			$value = sanitize_email( $value );
+		} else {
+			$value = in_array( $meta_key, array( '_team_linkedin', '_team_github', '_team_twitter' ), true ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
+		}
 		update_post_meta( $post_id, $meta_key, $value );
 	}
 }

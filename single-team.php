@@ -14,7 +14,6 @@ while ( have_posts() ) :
 	$linkedin = get_post_meta( get_the_ID(), '_team_linkedin', true );
 	$github   = get_post_meta( get_the_ID(), '_team_github', true );
 	$twitter  = get_post_meta( get_the_ID(), '_team_twitter', true );
-	$email    = custom_theme_contact_email();
 	?>
 
 	<main id="content" class="site-main">
@@ -78,7 +77,12 @@ while ( have_posts() ) :
 						<?php endif; ?>
 
 						<div class="profile-actions">
-							<a class="btn btn-primary" href="mailto:<?php echo esc_attr( $email ); ?>"><?php esc_html_e( 'Get in touch', 'custom-theme' ); ?></a>
+							<a class="btn btn-primary" href="<?php echo esc_url( custom_theme_contact_url( get_the_ID() ) ); ?>">
+								<?php
+								/* translators: %s: member first name */
+								echo esc_html( sprintf( __( 'Message %s', 'custom-theme' ), strtok( get_the_title(), ' ' ) ) );
+								?>
+							</a>
 							<a class="btn btn-ghost" href="<?php echo esc_url( custom_theme_team_url() ); ?>"><?php esc_html_e( 'Back to team', 'custom-theme' ); ?></a>
 						</div>
 					</div>
