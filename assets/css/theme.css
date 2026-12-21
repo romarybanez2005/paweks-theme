@@ -3334,3 +3334,49 @@ html[data-theme="dark"] .post-photo {
     grid-template-columns: 1fr;
   }
 }
+
+/* Member profile: skills ---------------------------------------------------- */
+
+.profile-skills {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.profile-skills h2 {
+  font-size: 1.35rem;
+}
+
+.profile-skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-skill-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 12px;
+  background: var(--brand-light);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.profile-skill-list li:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.profile-skill-list svg {
+  flex: 0 0 auto;
+  color: var(--brand);
+}

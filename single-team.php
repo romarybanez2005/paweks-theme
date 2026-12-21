@@ -53,6 +53,21 @@ while ( have_posts() ) :
 							</div>
 						</div>
 
+						<?php $skills = custom_theme_member_skills( get_the_ID() ); ?>
+						<?php if ( $skills ) : ?>
+							<div class="profile-skills">
+								<h2><?php esc_html_e( 'Skills', 'custom-theme' ); ?></h2>
+								<ul class="profile-skill-list">
+									<?php foreach ( $skills as $skill ) : ?>
+										<li>
+											<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+											<?php echo esc_html( $skill ); ?>
+										</li>
+									<?php endforeach; ?>
+								</ul>
+							</div>
+						<?php endif; ?>
+
 						<?php if ( $linkedin || $github || $twitter ) : ?>
 							<div class="profile-socials">
 								<span><?php esc_html_e( 'Connect', 'custom-theme' ); ?></span>

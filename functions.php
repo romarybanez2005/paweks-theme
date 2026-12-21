@@ -385,6 +385,28 @@ function custom_theme_initials( $name ) {
 }
 
 /**
+ * Turn the one-per-line skills text into a clean list.
+ *
+ * @param string $text Raw skills text.
+ * @return string[]
+ */
+function custom_theme_parse_skills( $text ) {
+	$skills = array_map( 'sanitize_text_field', preg_split( '/\r\n|\r|\n/', (string) $text ) );
+
+	return array_values( array_unique( array_filter( $skills, 'strlen' ) ) );
+}
+
+/**
+ * A team member's skills.
+ *
+ * @param int $post_id Team member ID.
+ * @return string[]
+ */
+function custom_theme_member_skills( $post_id ) {
+	return custom_theme_parse_skills( get_post_meta( $post_id, '_team_skills', true ) );
+}
+
+/**
  * Team member details meta box.
  */
 function custom_theme_add_meta_boxes() {
@@ -410,6 +432,11 @@ function custom_theme_team_details_box( $post ) {
 		<label for="custom_theme_team_email"><strong><?php esc_html_e( 'Email (for the Contact page)', 'custom-theme' ); ?></strong></label>
 		<input type="email" class="widefat" id="custom_theme_team_email" name="custom_theme_team_email" value="<?php echo esc_attr( $email ); ?>" placeholder="name@gmail.com">
 		<span class="description"><?php esc_html_e( 'Not shown on the site. Contact form messages are sent here.', 'custom-theme' ); ?></span>
+	</p>
+	<p>
+		<label for="custom_theme_team_skills"><strong><?php esc_html_e( 'Skills', 'custom-theme' ); ?></strong></label>
+		<textarea class="widefat" id="custom_theme_team_skills" name="custom_theme_team_skills" rows="8" placeholder="<?php esc_attr_e( "Time Management\nUI/UX Design", 'custom-theme' ); ?>"><?php echo esc_textarea( get_post_meta( $post->ID, '_team_skills', true ) ); ?></textarea>
+		<span class="description"><?php esc_html_e( 'One skill per line. Shown on the member\'s profile page.', 'custom-theme' ); ?></span>
 	</p>
 	<p>
 		<label for="custom_theme_team_linkedin"><strong><?php esc_html_e( 'LinkedIn URL', 'custom-theme' ); ?></strong></label>
@@ -442,12 +469,15 @@ function custom_theme_save_team_details( $post_id ) {
 		'_team_github'   => 'custom_theme_team_github',
 		'_team_twitter'  => 'custom_theme_team_twitter',
 		'_team_email'    => 'custom_theme_team_email',
+		'_team_skills'   => 'custom_theme_team_skills',
 	);
 
 	foreach ( $fields as $meta_key => $field ) {
 		$value = isset( $_POST[ $field ] ) ? wp_unslash( $_POST[ $field ] ) : '';
 		if ( '_team_email' === $meta_key ) {
 			$value = sanitize_email( $value );
+		} elseif ( '_team_skills' === $meta_key ) {
+			$value = implode( "\n", custom_theme_parse_skills( $value ) );
 		} else {
 			$value = in_array( $meta_key, array( '_team_linkedin', '_team_github', '_team_twitter' ), true ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
 		}
