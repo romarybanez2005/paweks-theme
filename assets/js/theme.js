@@ -266,4 +266,121 @@
 			});
 		});
 	}
+
+	/* Certificate photo viewer ---------------------------------------------- */
+	var photoLinks = Array.prototype.slice.call(document.querySelectorAll('.award-photo'));
+
+	if (photoLinks.length) {
+		var lightbox = document.createElement('div');
+		lightbox.className = 'lightbox';
+		lightbox.setAttribute('role', 'dialog');
+		lightbox.setAttribute('aria-modal', 'true');
+		lightbox.setAttribute('aria-label', 'Certificate photo');
+		lightbox.hidden = true;
+		lightbox.innerHTML =
+			'<button type="button" class="lightbox-btn lightbox-close" aria-label="Close">' +
+				'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>' +
+			'</button>' +
+			'<button type="button" class="lightbox-btn lightbox-prev" aria-label="Previous photo">' +
+				'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+			'</button>' +
+			'<figure class="lightbox-figure"><img class="lightbox-img" alt=""><figcaption class="lightbox-caption"></figcaption></figure>' +
+			'<button type="button" class="lightbox-btn lightbox-next" aria-label="Next photo">' +
+				'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+			'</button>';
+		body.appendChild(lightbox);
+
+		var lbImg = lightbox.querySelector('.lightbox-img');
+		var lbCaption = lightbox.querySelector('.lightbox-caption');
+		var lbClose = lightbox.querySelector('.lightbox-close');
+		var lbPrev = lightbox.querySelector('.lightbox-prev');
+		var lbNext = lightbox.querySelector('.lightbox-next');
+		var lbIndex = 0;
+		var lbReturnFocus = null;
+		var multiple = photoLinks.length > 1;
+
+		lbPrev.hidden = !multiple;
+		lbNext.hidden = !multiple;
+
+		var showPhoto = function (index) {
+			lbIndex = (index + photoLinks.length) % photoLinks.length;
+			var link = photoLinks[lbIndex];
+			var thumb = link.querySelector('img');
+			var alt = thumb ? thumb.getAttribute('alt') : '';
+
+			lbImg.src = link.getAttribute('href');
+			lbImg.alt = alt || '';
+			lbCaption.textContent = (alt || '') + (multiple ? '  (' + (lbIndex + 1) + ' / ' + photoLinks.length + ')' : '');
+		};
+
+		var openLightbox = function (index) {
+			lbReturnFocus = document.activeElement;
+			showPhoto(index);
+			lightbox.hidden = false;
+			body.classList.add('lightbox-open');
+			window.requestAnimationFrame(function () {
+				lightbox.classList.add('is-open');
+			});
+			lbClose.focus();
+		};
+
+		var closeLightbox = function () {
+			lightbox.classList.remove('is-open');
+			body.classList.remove('lightbox-open');
+			lightbox.hidden = true;
+			lbImg.removeAttribute('src');
+			if (lbReturnFocus) {
+				lbReturnFocus.focus();
+			}
+		};
+
+		photoLinks.forEach(function (link, index) {
+			link.addEventListener('click', function (event) {
+				event.preventDefault();
+				openLightbox(index);
+			});
+		});
+
+		lbClose.addEventListener('click', closeLightbox);
+		lbPrev.addEventListener('click', function () {
+			showPhoto(lbIndex - 1);
+		});
+		lbNext.addEventListener('click', function () {
+			showPhoto(lbIndex + 1);
+		});
+
+		// Clicking the dark backdrop (not the photo or buttons) closes it.
+		lightbox.addEventListener('click', function (event) {
+			if (event.target === lightbox || event.target.classList.contains('lightbox-figure')) {
+				closeLightbox();
+			}
+		});
+
+		document.addEventListener('keydown', function (event) {
+			if (lightbox.hidden) {
+				return;
+			}
+			if (event.key === 'Escape') {
+				closeLightbox();
+			} else if (multiple && event.key === 'ArrowLeft') {
+				showPhoto(lbIndex - 1);
+			} else if (multiple && event.key === 'ArrowRight') {
+				showPhoto(lbIndex + 1);
+			} else if (event.key === 'Tab') {
+				// Keep keyboard focus inside the viewer.
+				var buttons = Array.prototype.filter.call(lightbox.querySelectorAll('button'), function (b) {
+					return !b.hidden;
+				});
+				var first = buttons[0];
+				var last = buttons[buttons.length - 1];
+				if (event.shiftKey && document.activeElement === first) {
+					event.preventDefault();
+					last.focus();
+				} else if (!event.shiftKey && document.activeElement === last) {
+					event.preventDefault();
+					first.focus();
+				}
+			}
+		});
+	}
 })();

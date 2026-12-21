@@ -407,6 +407,82 @@ function custom_theme_member_skills( $post_id ) {
 }
 
 /**
+ * A team member's awards, from lines written as "Title | Details | Date".
+ *
+ * @param int $post_id Team member ID.
+ * @return array[] Each with title, details and date.
+ */
+function custom_theme_member_awards( $post_id ) {
+	$awards = array();
+
+	foreach ( preg_split( '/\r\n|\r|\n/', (string) get_post_meta( $post_id, '_team_awards', true ) ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line ) );
+		if ( '' === $parts[0] ) {
+			continue;
+		}
+		$awards[] = array(
+			'title'   => $parts[0],
+			'details' => isset( $parts[1] ) ? $parts[1] : '',
+			'date'    => isset( $parts[2] ) ? $parts[2] : '',
+		);
+	}
+
+	return $awards;
+}
+
+/**
+ * Attachment IDs of a member's certificate photos.
+ *
+ * @param int $post_id Team member ID.
+ * @return int[]
+ */
+function custom_theme_member_award_images( $post_id ) {
+	$ids = array_map( 'absint', explode( ',', (string) get_post_meta( $post_id, '_team_award_images', true ) ) );
+
+	return array_values( array_filter( $ids, function ( $id ) {
+		return $id && wp_attachment_is_image( $id );
+	} ) );
+}
+
+/**
+ * Media picker for the certificate photos field on the team member screen.
+ *
+ * @param string $hook Current admin page.
+ */
+function custom_theme_team_admin_assets( $hook ) {
+	$screen = get_current_screen();
+	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) || ! $screen || 'team' !== $screen->post_type ) {
+		return;
+	}
+
+	wp_enqueue_media();
+	wp_add_inline_script( 'media-editor', "
+		jQuery( function ( $ ) {
+			var frame;
+			$( '#custom_theme_award_images_pick' ).on( 'click', function ( e ) {
+				e.preventDefault();
+				if ( ! frame ) {
+					frame = wp.media( { title: 'Certificate photos', button: { text: 'Use these photos' }, library: { type: 'image' }, multiple: 'add' } );
+					frame.on( 'open', function () {
+						var sel = frame.state().get( 'selection' );
+						$( '#custom_theme_team_award_images' ).val().split( ',' ).forEach( function ( id ) {
+							if ( id ) { sel.add( wp.media.attachment( id ) ); }
+						} );
+					} );
+					frame.on( 'select', function () {
+						var ids = frame.state().get( 'selection' ).map( function ( a ) { return a.id; } );
+						$( '#custom_theme_team_award_images' ).val( ids.join( ',' ) );
+						$( '#custom_theme_award_images_count' ).text( ids.length + ' photo(s) selected' );
+					} );
+				}
+				frame.open();
+			} );
+		} );
+	" );
+}
+add_action( 'admin_enqueue_scripts', 'custom_theme_team_admin_assets' );
+
+/**
  * Team member details meta box.
  */
 function custom_theme_add_meta_boxes() {
@@ -437,6 +513,22 @@ function custom_theme_team_details_box( $post ) {
 		<label for="custom_theme_team_skills"><strong><?php esc_html_e( 'Skills', 'custom-theme' ); ?></strong></label>
 		<textarea class="widefat" id="custom_theme_team_skills" name="custom_theme_team_skills" rows="8" placeholder="<?php esc_attr_e( "Time Management\nUI/UX Design", 'custom-theme' ); ?>"><?php echo esc_textarea( get_post_meta( $post->ID, '_team_skills', true ) ); ?></textarea>
 		<span class="description"><?php esc_html_e( 'One skill per line. Shown on the member\'s profile page.', 'custom-theme' ); ?></span>
+	</p>
+	<p>
+		<label for="custom_theme_team_awards"><strong><?php esc_html_e( 'Achievements & awards', 'custom-theme' ); ?></strong></label>
+		<textarea class="widefat" id="custom_theme_team_awards" name="custom_theme_team_awards" rows="8" placeholder="<?php esc_attr_e( "Dean's List Certificate | College of IT | 2025", 'custom-theme' ); ?>"><?php echo esc_textarea( get_post_meta( $post->ID, '_team_awards', true ) ); ?></textarea>
+		<span class="description"><?php esc_html_e( 'One per line: Title | Details | Date. Details and date are optional.', 'custom-theme' ); ?></span>
+	</p>
+	<p>
+		<strong><?php esc_html_e( 'Certificate photos', 'custom-theme' ); ?></strong><br>
+		<input type="hidden" id="custom_theme_team_award_images" name="custom_theme_team_award_images" value="<?php echo esc_attr( get_post_meta( $post->ID, '_team_award_images', true ) ); ?>">
+		<button type="button" class="button" id="custom_theme_award_images_pick"><?php esc_html_e( 'Choose photos', 'custom-theme' ); ?></button>
+		<span class="description" id="custom_theme_award_images_count">
+			<?php
+			/* translators: %d: number of photos */
+			echo esc_html( sprintf( __( '%d photo(s) selected', 'custom-theme' ), count( custom_theme_member_award_images( $post->ID ) ) ) );
+			?>
+		</span>
 	</p>
 	<p>
 		<label for="custom_theme_team_linkedin"><strong><?php esc_html_e( 'LinkedIn URL', 'custom-theme' ); ?></strong></label>
@@ -470,6 +562,8 @@ function custom_theme_save_team_details( $post_id ) {
 		'_team_twitter'  => 'custom_theme_team_twitter',
 		'_team_email'    => 'custom_theme_team_email',
 		'_team_skills'   => 'custom_theme_team_skills',
+		'_team_awards'   => 'custom_theme_team_awards',
+		'_team_award_images' => 'custom_theme_team_award_images',
 	);
 
 	foreach ( $fields as $meta_key => $field ) {
@@ -478,6 +572,10 @@ function custom_theme_save_team_details( $post_id ) {
 			$value = sanitize_email( $value );
 		} elseif ( '_team_skills' === $meta_key ) {
 			$value = implode( "\n", custom_theme_parse_skills( $value ) );
+		} elseif ( '_team_awards' === $meta_key ) {
+			$value = sanitize_textarea_field( $value );
+		} elseif ( '_team_award_images' === $meta_key ) {
+			$value = implode( ',', array_filter( array_map( 'absint', explode( ',', $value ) ) ) );
 		} else {
 			$value = in_array( $meta_key, array( '_team_linkedin', '_team_github', '_team_twitter' ), true ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
 		}

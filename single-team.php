@@ -106,6 +106,59 @@ while ( have_posts() ) :
 		</section>
 
 		<?php
+		$awards       = custom_theme_member_awards( get_the_ID() );
+		$award_images = custom_theme_member_award_images( get_the_ID() );
+
+		if ( $awards || $award_images ) :
+			?>
+			<section class="section profile-awards">
+				<div class="container">
+					<div class="section-head reveal">
+						<span class="eyebrow"><?php esc_html_e( 'Recognition', 'custom-theme' ); ?></span>
+						<h2><?php esc_html_e( 'Achievements & Awards', 'custom-theme' ); ?></h2>
+					</div>
+
+					<?php if ( $awards ) : ?>
+						<ul class="award-list">
+							<?php foreach ( $awards as $i => $award ) : ?>
+								<li class="award-card reveal<?php echo $i % 3 ? ' delay-' . ( $i % 3 ) : ''; ?>">
+									<span class="award-icon" aria-hidden="true">
+										<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="6" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 13.9 7 22l5-3 5 3-1.5-8.1" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m12 6.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.3l2-.3.9-1.8Z" fill="currentColor"/></svg>
+									</span>
+									<div class="award-body">
+										<h3><?php echo esc_html( $award['title'] ); ?></h3>
+										<?php if ( $award['details'] ) : ?>
+											<p><?php echo esc_html( $award['details'] ); ?></p>
+										<?php endif; ?>
+										<?php if ( $award['date'] ) : ?>
+											<span class="award-date"><?php echo esc_html( $award['date'] ); ?></span>
+										<?php endif; ?>
+									</div>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					<?php endif; ?>
+
+					<?php if ( $award_images ) : ?>
+						<div class="award-gallery<?php echo 1 === count( $award_images ) ? ' award-gallery--single' : ''; ?>">
+							<?php foreach ( $award_images as $image_id ) : ?>
+								<a class="award-photo reveal" href="<?php echo esc_url( wp_get_attachment_image_url( $image_id, 'full' ) ); ?>">
+									<?php
+									echo wp_get_attachment_image( $image_id, 'large', false, array(
+										'loading' => 'lazy',
+										'alt'     => get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ? get_post_meta( $image_id, '_wp_attachment_image_alt', true ) : get_the_title( $image_id ),
+									) );
+									?>
+									<span class="award-photo-hint"><?php esc_html_e( 'View full screen', 'custom-theme' ); ?></span>
+								</a>
+							<?php endforeach; ?>
+						</div>
+					<?php endif; ?>
+				</div>
+			</section>
+			<?php
+		endif;
+
 		$related = new WP_Query( array(
 			'post_type'      => 'team',
 			'posts_per_page' => 3,
