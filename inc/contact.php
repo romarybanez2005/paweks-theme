@@ -2,8 +2,8 @@
 /**
  * Contact page: lets visitors email the whole team or one member.
  *
- * Member email addresses live in the `_team_email` post meta and are never
- * printed on the page; the form only sends a member's post ID.
+ * Member email addresses live in the `_team_email` post meta. The form only
+ * sends a member's post ID, so recipients can't be swapped for other addresses.
  *
  * @package Custom_Theme
  */

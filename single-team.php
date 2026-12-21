@@ -68,6 +68,59 @@ while ( have_posts() ) :
 							</div>
 						<?php endif; ?>
 
+						<?php
+						$fb_url   = get_post_meta( get_the_ID(), '_team_facebook', true );
+						$fb_name  = get_post_meta( get_the_ID(), '_team_facebook_name', true );
+						$mail     = get_post_meta( get_the_ID(), '_team_email', true );
+						$phone    = get_post_meta( get_the_ID(), '_team_phone', true );
+						$fb_label = $fb_name ? $fb_name : ( $fb_url ? __( 'Facebook profile', 'custom-theme' ) : '' );
+						?>
+						<?php if ( $fb_label || is_email( $mail ) || $phone ) : ?>
+							<div class="profile-contact">
+								<h2><?php esc_html_e( 'Contact details', 'custom-theme' ); ?></h2>
+								<ul class="contact-list">
+									<?php if ( $fb_label ) : ?>
+										<li>
+											<span class="contact-icon contact-icon--facebook" aria-hidden="true">
+												<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.53l.38-2.94H13.5V8.7c0-.85.24-1.43 1.46-1.43h1.56V4.64A20.9 20.9 0 0 0 14.25 4.5c-2.25 0-3.79 1.37-3.79 3.89v2.17H7.92v2.94h2.54V21h3.04Z"/></svg>
+											</span>
+											<span class="contact-text">
+												<small><?php esc_html_e( 'Facebook', 'custom-theme' ); ?></small>
+												<?php if ( $fb_url ) : ?>
+													<a href="<?php echo esc_url( $fb_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $fb_label ); ?></a>
+												<?php else : ?>
+													<strong><?php echo esc_html( $fb_label ); ?></strong>
+												<?php endif; ?>
+											</span>
+										</li>
+									<?php endif; ?>
+									<?php if ( is_email( $mail ) ) : ?>
+										<li>
+											<span class="contact-icon contact-icon--mail" aria-hidden="true">
+												<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+											</span>
+											<span class="contact-text">
+												<small><?php esc_html_e( 'Gmail', 'custom-theme' ); ?></small>
+												<a href="<?php echo esc_attr( 'mailto:' . antispambot( $mail, 1 ) ); ?>"><?php echo esc_html( antispambot( $mail ) ); ?></a>
+											</span>
+										</li>
+									<?php endif; ?>
+									<?php if ( $phone ) : ?>
+										<?php $tel = custom_theme_format_phone( $phone ); ?>
+										<li>
+											<span class="contact-icon contact-icon--phone" aria-hidden="true">
+												<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6.6 3.5h2.6l1.4 4.1-2 1.3a12 12 0 0 0 6.5 6.5l1.3-2 4.1 1.4v2.6a2 2 0 0 1-2.1 2A16.6 16.6 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+											</span>
+											<span class="contact-text">
+												<small><?php esc_html_e( 'Phone', 'custom-theme' ); ?></small>
+												<a href="<?php echo esc_attr( 'tel:' . $tel['tel'] ); ?>"><?php echo esc_html( $tel['display'] ); ?></a>
+											</span>
+										</li>
+									<?php endif; ?>
+								</ul>
+							</div>
+						<?php endif; ?>
+
 						<?php if ( $linkedin || $github || $twitter ) : ?>
 							<div class="profile-socials">
 								<span><?php esc_html_e( 'Connect', 'custom-theme' ); ?></span>
@@ -90,16 +143,16 @@ while ( have_posts() ) :
 								</div>
 							</div>
 						<?php endif; ?>
+					</div>
 
-						<div class="profile-actions">
-							<a class="btn btn-primary" href="<?php echo esc_url( custom_theme_contact_url( get_the_ID() ) ); ?>">
-								<?php
-								/* translators: %s: member first name */
-								echo esc_html( sprintf( __( 'Message %s', 'custom-theme' ), strtok( get_the_title(), ' ' ) ) );
-								?>
-							</a>
-							<a class="btn btn-ghost" href="<?php echo esc_url( custom_theme_team_url() ); ?>"><?php esc_html_e( 'Back to team', 'custom-theme' ); ?></a>
-						</div>
+					<div class="profile-actions reveal delay-1">
+						<a class="btn btn-primary" href="<?php echo esc_url( custom_theme_contact_url( get_the_ID() ) ); ?>">
+							<?php
+							/* translators: %s: member first name */
+							echo esc_html( sprintf( __( 'Message %s', 'custom-theme' ), strtok( get_the_title(), ' ' ) ) );
+							?>
+						</a>
+						<a class="btn btn-ghost" href="<?php echo esc_url( custom_theme_team_url() ); ?>"><?php esc_html_e( 'Back to team', 'custom-theme' ); ?></a>
 					</div>
 				</div>
 			</div>

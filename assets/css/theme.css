@@ -3660,3 +3660,146 @@ body.lightbox-open {
     right: calc(50% - 60px);
   }
 }
+
+/* Member profile: contact details ------------------------------------------ */
+
+.profile-contact {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.profile-contact h2 {
+  font-size: 1.35rem;
+}
+
+.contact-list {
+  max-width: 480px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.contact-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.2s ease;
+}
+
+.contact-list li:last-child {
+  border-bottom: 0;
+}
+
+.contact-list li:hover {
+  background: var(--brand-light);
+}
+
+.contact-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.contact-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.contact-icon--facebook {
+  background: #1877f2;
+}
+
+.contact-icon--mail {
+  background: #d93025;
+}
+
+.contact-icon--phone {
+  background: var(--gradient);
+}
+
+.contact-text {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.contact-text small {
+  flex: 0 0 70px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.contact-text a,
+.contact-text strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-text a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+@media (max-width: 420px) {
+  .contact-text {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .contact-text small {
+    flex: none;
+  }
+}
+
+/* Member profile: photo matches the height of the info column -------------- */
+
+@media (min-width: 981px) {
+  .profile-grid {
+    align-items: stretch;
+    row-gap: 0;
+  }
+
+  .profile-media {
+    grid-column: 1;
+    grid-row: 1;
+    aspect-ratio: auto;
+    min-height: 440px;
+  }
+
+  .profile-body {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .profile-actions {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+.profile-photo {
+  object-position: center 20%;
+}

@@ -431,6 +431,28 @@ function custom_theme_member_awards( $post_id ) {
 }
 
 /**
+ * Format a Philippine mobile number for display and for a tel: link.
+ *
+ * @param string $phone Raw number, e.g. 09452156211.
+ * @return array{display:string,tel:string}
+ */
+function custom_theme_format_phone( $phone ) {
+	$digits = preg_replace( '/\D+/', '', (string) $phone );
+
+	if ( 11 === strlen( $digits ) && '09' === substr( $digits, 0, 2 ) ) {
+		return array(
+			'display' => substr( $digits, 0, 4 ) . ' ' . substr( $digits, 4, 3 ) . ' ' . substr( $digits, 7 ),
+			'tel'     => '+63' . substr( $digits, 1 ),
+		);
+	}
+
+	return array(
+		'display' => trim( (string) $phone ),
+		'tel'     => ( 0 === strpos( trim( (string) $phone ), '+' ) ? '+' : '' ) . $digits,
+	);
+}
+
+/**
  * Attachment IDs of a member's certificate photos.
  *
  * @param int $post_id Team member ID.
@@ -505,9 +527,22 @@ function custom_theme_team_details_box( $post ) {
 		<input type="text" class="widefat" id="custom_theme_team_role" name="custom_theme_team_role" value="<?php echo esc_attr( $role ); ?>" placeholder="<?php esc_attr_e( 'e.g. Creative Director', 'custom-theme' ); ?>">
 	</p>
 	<p>
-		<label for="custom_theme_team_email"><strong><?php esc_html_e( 'Email (for the Contact page)', 'custom-theme' ); ?></strong></label>
+		<label for="custom_theme_team_email"><strong><?php esc_html_e( 'Email', 'custom-theme' ); ?></strong></label>
 		<input type="email" class="widefat" id="custom_theme_team_email" name="custom_theme_team_email" value="<?php echo esc_attr( $email ); ?>" placeholder="name@gmail.com">
-		<span class="description"><?php esc_html_e( 'Not shown on the site. Contact form messages are sent here.', 'custom-theme' ); ?></span>
+		<span class="description"><?php esc_html_e( 'Contact form messages are sent here. Also shown on the profile page.', 'custom-theme' ); ?></span>
+	</p>
+	<p>
+		<label for="custom_theme_team_phone"><strong><?php esc_html_e( 'Phone number', 'custom-theme' ); ?></strong></label>
+		<input type="tel" class="widefat" id="custom_theme_team_phone" name="custom_theme_team_phone" value="<?php echo esc_attr( get_post_meta( $post->ID, '_team_phone', true ) ); ?>" placeholder="09XXXXXXXXX">
+	</p>
+	<p>
+		<label for="custom_theme_team_facebook_name"><strong><?php esc_html_e( 'Facebook name', 'custom-theme' ); ?></strong></label>
+		<input type="text" class="widefat" id="custom_theme_team_facebook_name" name="custom_theme_team_facebook_name" value="<?php echo esc_attr( get_post_meta( $post->ID, '_team_facebook_name', true ) ); ?>">
+	</p>
+	<p>
+		<label for="custom_theme_team_facebook"><strong><?php esc_html_e( 'Facebook profile URL', 'custom-theme' ); ?></strong></label>
+		<input type="url" class="widefat" id="custom_theme_team_facebook" name="custom_theme_team_facebook" value="<?php echo esc_url( get_post_meta( $post->ID, '_team_facebook', true ) ); ?>" placeholder="https://www.facebook.com/...">
+		<span class="description"><?php esc_html_e( 'Makes the Facebook name a link.', 'custom-theme' ); ?></span>
 	</p>
 	<p>
 		<label for="custom_theme_team_skills"><strong><?php esc_html_e( 'Skills', 'custom-theme' ); ?></strong></label>
@@ -564,6 +599,9 @@ function custom_theme_save_team_details( $post_id ) {
 		'_team_skills'   => 'custom_theme_team_skills',
 		'_team_awards'   => 'custom_theme_team_awards',
 		'_team_award_images' => 'custom_theme_team_award_images',
+		'_team_phone'        => 'custom_theme_team_phone',
+		'_team_facebook_name' => 'custom_theme_team_facebook_name',
+		'_team_facebook'     => 'custom_theme_team_facebook',
 	);
 
 	foreach ( $fields as $meta_key => $field ) {
@@ -577,7 +615,7 @@ function custom_theme_save_team_details( $post_id ) {
 		} elseif ( '_team_award_images' === $meta_key ) {
 			$value = implode( ',', array_filter( array_map( 'absint', explode( ',', $value ) ) ) );
 		} else {
-			$value = in_array( $meta_key, array( '_team_linkedin', '_team_github', '_team_twitter' ), true ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
+			$value = in_array( $meta_key, array( '_team_linkedin', '_team_github', '_team_twitter', '_team_facebook' ), true ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
 		}
 		update_post_meta( $post_id, $meta_key, $value );
 	}
